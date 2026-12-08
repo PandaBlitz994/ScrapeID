@@ -15,7 +15,7 @@ for index, row in df.iterrows():
   if not orcid_id or orcid_id == "nan":
     continue
 
-  api_url = f"https://orcid.org{orcid_id}/record"
+  api_url = f"https://orcid.org/{orcid_id}/record"
 
   try:
     response = requests.get(api_url, headers=headers, timeout=10)
