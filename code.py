@@ -10,7 +10,7 @@ df = pd.read_csv(csv_url)
 headers = {"Accept": "application/json"}
 
 for index, row in df.iterrows():
-  orcid_id = str(row["מספר זיהוי בORCiD"]).strip()
+  orcid_id = str(row["ORCiD ID"]).strip()
 
   if not orcid_id or orcid_id == "nan":
     continue
@@ -26,7 +26,7 @@ for index, row in df.iterrows():
     name_data = person.get("name", {})
     given_names = (name_data.get("given-names") or {}).get("value", "")
     family_name = (name_data.get("family-name") or {}).get("value", "")
-    full_name = f"{given_names} {family_name}".strip()
+    full_name = str(f"{given_names} {family_name}".strip())
 
     emails = person.get("emails", {}).get("email", [])
     email_str = ", ".join([e.get("email") for e in emails if e.get("email")])
@@ -47,16 +47,16 @@ for index, row in df.iterrows():
         role = summary.get("role-title", "")
         bio = f"{role} at {org_name}".strip(" at ")
 
-    df.at[index, "שם המומחה"] = full_name
-    df.at[index, "כתובת email"] = email_str if email_str else "לא ציבורי"
-    df.at[index, "פירוט קצר על המומחה"] = bio
+    df.at[index, "Expert Name"] = full_name
+    df.at[index, "Email Adress"] = email_str if email_str else "לא ציבורי"
+    df.at[index, "Expert's Description"] = bio
 
-    print(f"[{index+1}] הצליח: {orcid_id} -> {full_name}")
+    print(f"[{index+1}] Success: {orcid_id} -> {full_name}")
 
   except Exception as e:
-    print(f"[{index+1}] שגיאה עבור {orcid_id}: {e}")
+    print(f"[{index+1}] Error for {orcid_id}: {e}")
 
   time.sleep(0.3)
 
 df.to_excel("orcid_experts_filled.xlsx", index=False)
-print("הסתיים! הקובץ נשמר בשם orcid_experts_filled.xlsx")
+print("Done! File saved as: orcid_experts_filled.xlsx")
